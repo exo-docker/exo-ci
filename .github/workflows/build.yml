@@ -286,10 +286,17 @@ jobs:
     needs: build-maven-images
     runs-on: ubuntu-latest
     steps:
+    - name: Create GitHub App token
+      id: app-token
+      uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+      with:
+        client-id: ${{ vars.APP_CLIENT_ID }}
+        private-key: ${{ secrets.APP_PRIVATE_KEY }}
+        permission-contents: write
     - name: Checkout repository
       uses: actions/checkout@v7
       with:
-        token: ${{ secrets.SWF_TOKEN }}
+        token: ${{ steps.app-token.outputs.token }}
         ref: ${{ github.ref }}
     - name: Regenerate the README images table
       run: .github/scripts/update-readme.sh
